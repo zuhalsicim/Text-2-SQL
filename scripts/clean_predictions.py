@@ -10,15 +10,15 @@ from pathlib import Path
 FENCE_SQL_RE = re.compile(r"```(?:[a-zA-Z0-9_-]+)?\s*(.*?)\s*```", re.DOTALL)
 CTE_HEAD_RE = re.compile(
     r"\bwith\s+(?:recursive\s+)?(?:\w+|\"[^\"]+\"|'[^']+'|`[^`]+`|\[[^\]]+\])"
-    r"\s*(?:\([^)]*\)\s*)?as\s+(?:(?:not\s+)?materialized\s+)?\(",
+    r"\s*(?:\([^)]*\)\s*)?as(?:\s+(?:not\s+)?materialized)?\s*\(",
     re.IGNORECASE,
 )
 SQL_TOKEN_RE = re.compile(
     r"--[^\n]*"
     r"|/\*.*?\*/"
-    r"|(?<![A-Za-z0-9_])'(?:''|[^'\n])*'"
-    r'|"(?:""|[^"\n])*"'
-    r"|`[^`\n]*`"
+    r"|(?<![A-Za-z0-9_])'(?:''|[^'])*'(?![A-Za-z0-9_])"
+    r'|"(?:""|[^"])*"'
+    r"|`[^`]*`"
     r"|[();]"
     r"|\b[A-Za-z_][A-Za-z0-9_]*\b",
     re.DOTALL,

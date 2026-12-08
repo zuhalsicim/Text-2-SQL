@@ -160,6 +160,12 @@ def test_extract_sql_cleverly_preserves_nested_subqueries_and_set_operations() -
     quoted_select = "SELECT subject_id FROM patients WHERE note = 'SELECT (1)' AND subject_id IN (SELECT subject_id FROM admissions);"
     assert extract_sql_cleverly(quoted_select) == quoted_select
 
+    compact_cte = "WITH a AS(SELECT 1) SELECT * FROM a;"
+    assert extract_sql_cleverly(compact_cte) == compact_cte
+
+    multiline_quoted = "SELECT '(\n' AS note;\nSELECT subject_id FROM patients;"
+    assert extract_sql_cleverly(multiline_quoted) == "SELECT subject_id FROM patients;"
+
 
 def test_extract_sql_cleverly_keeps_all_annotated_reference_queries_intact() -> None:
     annotated_path = Path(__file__).resolve().parents[1] / "evaluation_data" / "annotated.json"
