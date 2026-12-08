@@ -166,6 +166,9 @@ def test_extract_sql_cleverly_preserves_nested_subqueries_and_set_operations() -
     multiline_quoted = "SELECT '(\n' AS note;\nSELECT subject_id FROM patients;"
     assert extract_sql_cleverly(multiline_quoted) == "SELECT subject_id FROM patients;"
 
+    adjacent_keyword = "SELECT 'SELECT'AS note;"
+    assert extract_sql_cleverly(adjacent_keyword) == adjacent_keyword
+
 
 def test_extract_sql_cleverly_keeps_all_annotated_reference_queries_intact() -> None:
     annotated_path = Path(__file__).resolve().parents[1] / "evaluation_data" / "annotated.json"
