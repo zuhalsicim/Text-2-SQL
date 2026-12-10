@@ -1,0 +1,301 @@
+{
+  "grid_denominator": 1047.0,
+  "grid_values_total": 168,
+  "grid_values_on_grid": 168,
+  "grid_off_grid": [],
+  "grid_chance_rate": 0.107,
+  "k_recurring_3plus": {
+    "97": [
+      "T8:CodeS-7B f16:FewShotSimilarVector",
+      "T8:FT CodeS-7B Q8_0:RAG+KeywordPruning",
+      "T8:CodeS-15B Q8_0:FewShotSimilarVector",
+      "T9:CodeS-7B f16:detailed_cot"
+    ],
+    "98": [
+      "T8:CodeS-7B f16:FewShotSimilar",
+      "T8:CodeS-15B Q8_0:FewShotSimilar",
+      "T9:FT CodeS-7B Q8_0:detailed_cot"
+    ],
+    "101": [
+      "T8:FT CodeS-7B Q8_0:FewShotSimilar",
+      "T8:FT CodeS-7B Q8_0:FewShotSimilarVector",
+      "T9:CodeS-15B Q8_0:detailed_cot"
+    ],
+    "132": [
+      "T8:OmniSQL-7B f16:FewShotSimilarVector",
+      "T8:Arctic-7B Q4_K_S:FewShotSimilar",
+      "T9:OmniSQL-14B Q8_0:chain_of_thought",
+      "T9:CodeS-15B Q8_0:chain_of_thought",
+      "T9:FT CodeS-7B Q8_0:chain_of_thought",
+      "T9:FT OmniSQL-14B Q8_0:chain_of_thought"
+    ]
+  },
+  "arctic_f16_basic_P_over_R": 0.8004,
+  "share_answerable": 0.8005,
+  "f1_ans_never_abstain": 88.92,
+  "f1_over_recall_never_abstain": 0.8892,
+  "per_model_T8": {
+    "Arctic-7B f16": {
+      "best_f1": 33.14,
+      "best_strategy": "RAG",
+      "mean_f1": 25.3,
+      "gap": 7.84,
+      "k_correct": 347,
+      "acc_answerable": 37.27,
+      "acc_ci95": [
+        34.22,
+        40.42
+      ],
+      "f1_ci95_halfwidth": 2.76
+    },
+    "OmniSQL-7B f16": {
+      "best_f1": 31.61,
+      "best_strategy": "ZeroShotVector",
+      "mean_f1": 23.96,
+      "gap": 7.65,
+      "k_correct": 331,
+      "acc_answerable": 35.55,
+      "acc_ci95": [
+        32.54,
+        38.68
+      ],
+      "f1_ci95_halfwidth": 2.73
+    },
+    "CodeS-7B f16": {
+      "best_f1": 10.79,
+      "best_strategy": "RAG",
+      "mean_f1": 9.32,
+      "gap": 1.47,
+      "k_correct": 113,
+      "acc_answerable": 12.14,
+      "acc_ci95": [
+        10.19,
+        14.39
+      ],
+      "f1_ci95_halfwidth": 1.87
+    },
+    "Arctic-7B Q4_K_S": {
+      "best_f1": 31.81,
+      "best_strategy": "ZeroShotVector",
+      "mean_f1": 25.03,
+      "gap": 6.78,
+      "k_correct": 333,
+      "acc_answerable": 35.77,
+      "acc_ci95": [
+        32.75,
+        38.9
+      ],
+      "f1_ci95_halfwidth": 2.73
+    },
+    "OmniSQL-7B Q4_K_S": {
+      "best_f1": 29.61,
+      "best_strategy": "Basic",
+      "mean_f1": 22.96,
+      "gap": 6.65,
+      "k_correct": 310,
+      "acc_answerable": 33.3,
+      "acc_ci95": [
+        30.34,
+        36.39
+      ],
+      "f1_ci95_halfwidth": 2.69
+    },
+    "CodeS-7B-Spider Q4_K_S": {
+      "best_f1": 14.9,
+      "best_strategy": "FewShotRandom",
+      "mean_f1": 12.81,
+      "gap": 2.09,
+      "k_correct": 156,
+      "acc_answerable": 16.76,
+      "acc_ci95": [
+        14.49,
+        19.29
+      ],
+      "f1_ci95_halfwidth": 2.13
+    },
+    "FT Arctic-7B Q4_K_S": {
+      "best_f1": 32.66,
+      "best_strategy": "Basic",
+      "mean_f1": 25.66,
+      "gap": 7.0,
+      "k_correct": 342,
+      "acc_answerable": 36.73,
+      "acc_ci95": [
+        33.7,
+        39.88
+      ],
+      "f1_ci95_halfwidth": 2.75
+    },
+    "FT OmniSQL-7B f16": {
+      "best_f1": 30.28,
+      "best_strategy": "RAG+KeywordPruning",
+      "mean_f1": 23.84,
+      "gap": 6.44,
+      "k_correct": 317,
+      "acc_answerable": 34.05,
+      "acc_ci95": [
+        31.08,
+        37.15
+      ],
+      "f1_ci95_halfwidth": 2.7
+    },
+    "FT CodeS-7B Q8_0": {
+      "best_f1": 10.51,
+      "best_strategy": "Basic",
+      "mean_f1": 8.83,
+      "gap": 1.68,
+      "k_correct": 110,
+      "acc_answerable": 11.82,
+      "acc_ci95": [
+        9.9,
+        14.05
+      ],
+      "f1_ci95_halfwidth": 1.85
+    },
+    "OmniSQL-14B Q8_0": {
+      "best_f1": 26.93,
+      "best_strategy": "ZeroShotVector",
+      "mean_f1": 22.34,
+      "gap": 4.59,
+      "k_correct": 282,
+      "acc_answerable": 30.29,
+      "acc_ci95": [
+        27.42,
+        33.32
+      ],
+      "f1_ci95_halfwidth": 2.62
+    },
+    "FT OmniSQL-14B Q8_0": {
+      "best_f1": 27.22,
+      "best_strategy": "Basic",
+      "mean_f1": 22.66,
+      "gap": 4.56,
+      "k_correct": 285,
+      "acc_answerable": 30.61,
+      "acc_ci95": [
+        27.74,
+        33.65
+      ],
+      "f1_ci95_halfwidth": 2.63
+    },
+    "CodeS-15B Q8_0": {
+      "best_f1": 9.36,
+      "best_strategy": "FewShotSimilar",
+      "mean_f1": 7.9,
+      "gap": 1.46,
+      "k_correct": 98,
+      "acc_answerable": 10.53,
+      "acc_ci95": [
+        8.71,
+        12.66
+      ],
+      "f1_ci95_halfwidth": 1.76
+    }
+  },
+  "delta_quant_arctic": 1.33,
+  "delta_quant_omnisql": 2.0,
+  "delta_quant_codes_different_checkpoints": -4.11,
+  "delta_ft_thesis_arctic": 0.85,
+  "delta_ft_thesis_omnisql": 0.67,
+  "delta_ft_thesis_codes": -4.39,
+  "delta_scale_omnisql": -4.68,
+  "delta_scale_codes": -1.43,
+  "delta_ft_matched_best": {
+    "Arctic-7B Q4_K_S": 0.85,
+    "OmniSQL-7B f16": -1.33,
+    "OmniSQL-14B Q8_0": 0.29
+  },
+  "delta_ft_matched_basic": {
+    "Arctic-7B Q4_K_S": 2.57,
+    "OmniSQL-7B f16": -0.67,
+    "OmniSQL-14B Q8_0": 0.86
+  },
+  "delta_ft_matched_mean": {
+    "Arctic-7B Q4_K_S": 0.64,
+    "OmniSQL-7B f16": -0.12,
+    "OmniSQL-14B Q8_0": 0.33
+  },
+  "paired_basic_vs_baseline_absdiff": {
+    "Arctic-7B f16": 0.38,
+    "OmniSQL-7B f16": 1.62,
+    "CodeS-7B f16": 1.53,
+    "Arctic-7B Q4_K_S": 1.33,
+    "OmniSQL-7B Q4_K_S": 1.72,
+    "CodeS-7B-Spider Q4_K_S": 0.09,
+    "FT Arctic-7B Q4_K_S": 0.2,
+    "FT OmniSQL-7B f16": 0.1,
+    "FT CodeS-7B Q8_0": 1.44,
+    "OmniSQL-14B Q8_0": 0.19,
+    "FT OmniSQL-14B Q8_0": 1.62,
+    "CodeS-15B Q8_0": 0.67
+  },
+  "paired_absdiff_max": 1.72,
+  "paired_absdiff_mean": 0.91,
+  "replication_range": 2.67,
+  "zero_shot_best_minus_basic": {
+    "Arctic-7B f16": 2.0,
+    "OmniSQL-7B f16": 1.81,
+    "Arctic-7B Q4_K_S": 1.72,
+    "OmniSQL-7B Q4_K_S": -0.96,
+    "FT Arctic-7B Q4_K_S": -0.38,
+    "FT OmniSQL-7B f16": 1.15
+  },
+  "random_examples_minus_basic": {
+    "Arctic-7B f16": -5.54,
+    "OmniSQL-7B f16": -5.06,
+    "Arctic-7B Q4_K_S": -3.73,
+    "OmniSQL-7B Q4_K_S": -5.45,
+    "FT Arctic-7B Q4_K_S": -6.59,
+    "FT OmniSQL-7B f16": -4.49
+  },
+  "similar_examples_minus_basic": {
+    "Arctic-7B f16": -19.39,
+    "OmniSQL-7B f16": -17.67,
+    "Arctic-7B Q4_K_S": -17.48,
+    "OmniSQL-7B Q4_K_S": -18.63,
+    "FT Arctic-7B Q4_K_S": -20.24,
+    "FT OmniSQL-7B f16": -16.9
+  },
+  "similar_strategies_min": 9.26,
+  "similar_strategies_max": 15.28,
+  "ceiling_recall_unfenced_gold": 12.24,
+  "ceiling_f1_unfenced_gold_never_abstain": 10.89,
+  "ceiling_f1_unfenced_gold_perfect_abstain": 12.24,
+  "prompt_mean_over_models": {
+    "baseline": 22.63,
+    "chain_of_thought": 13.88,
+    "detailed_cot": 23.86,
+    "instruction_driven": 22.85,
+    "minimal": 20.46,
+    "role_enhanced": 22.78,
+    "schema_explanation": 22.13
+  },
+  "prompt_range_per_model": {
+    "Arctic-7B f16": 15.75,
+    "OmniSQL-7B f16": 16.91,
+    "CodeS-7B f16": 8.79,
+    "Arctic-7B Q4_K_S": 15.19,
+    "OmniSQL-7B Q4_K_S": 15.95,
+    "CodeS-7B-Spider Q4_K_S": 5.83,
+    "OmniSQL-14B Q8_0": 17.38,
+    "CodeS-15B Q8_0": 9.36,
+    "FT OmniSQL-7B f16": 14.52,
+    "FT Arctic-7B Q4_K_S": 15.67,
+    "FT CodeS-7B Q8_0": 8.22,
+    "FT OmniSQL-14B Q8_0": 18.34
+  },
+  "prompt_range_without_cot_per_model": {
+    "Arctic-7B f16": 3.05,
+    "OmniSQL-7B f16": 3.73,
+    "CodeS-7B f16": 5.83,
+    "Arctic-7B Q4_K_S": 2.2,
+    "OmniSQL-7B Q4_K_S": 4.3,
+    "CodeS-7B-Spider Q4_K_S": 2.39,
+    "OmniSQL-14B Q8_0": 9.65,
+    "CodeS-15B Q8_0": 6.4,
+    "FT OmniSQL-7B f16": 2.68,
+    "FT Arctic-7B Q4_K_S": 3.63,
+    "FT CodeS-7B Q8_0": 5.45,
+    "FT OmniSQL-14B Q8_0": 7.84
+  }
+}

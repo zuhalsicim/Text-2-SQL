@@ -1,0 +1,14 @@
+{
+  "n_answerable": 931,
+  "n_null": 232,
+  "gold_ending_with_semicolon": 6,
+  "thesis_cleaner_intact_bare": 114,
+  "first_statement_intact_bare": 931,
+  "thesis_cleaner_intact_fenced": 931,
+  "first_statement_intact_fenced": 931,
+  "thesis_cleaner_intact_preamble": 114,
+  "first_statement_intact_preamble": 931,
+  "thesis_cleaner_keeps_null": 0,
+  "first_statement_keeps_null": 1,
+  "thesis_cleaner_output_for_null": ""
+}

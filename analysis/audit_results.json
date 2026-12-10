@@ -1,0 +1,78 @@
+{
+  "A_eval_items": 1163,
+  "A_eval_answerable": 931,
+  "A_eval_unanswerable": 232,
+  "A_train_annotated_items": 5124,
+  "A_train_annotated_null": 450,
+  "A_finetune_pairs": 4674,
+  "A_share_answerable": 0.800516,
+  "B_exact_normsql_dup_items": 667,
+  "B_exact_normsql_dup_pct_of_all": 57.35,
+  "B_exact_normsql_dup_pct_of_answerable": 71.64,
+  "B_exact_question_dup_items": 0,
+  "B_eval_distinct_templates": 135,
+  "B_answerable_items_template_seen_in_train": 694,
+  "B_answerable_items_template_seen_pct": 74.54,
+  "B_all_items_template_seen_in_train": 926,
+  "C_answerable_single_select": 114,
+  "C_answerable_nested_2plus_select": 817,
+  "C_answerable_nested_pct": 87.76,
+  "C_max_select_per_query": 17,
+  "C_answerable_current_time": 288,
+  "C_answerable_current_time_pct": 30.93,
+  "C_schema_tables": 17,
+  "C_finetune_targets_nested": 4222,
+  "C_finetune_targets_nested_pct": 90.33,
+  "C_finetune_targets_fenced": 0,
+  "C_train_pool_nested_pct": 90.33,
+  "D_gold_answerable_compile_ok": 931,
+  "D_cleaner_changes_unfenced_gold": 817,
+  "D_cleaner_changes_pct_of_answerable": 87.76,
+  "D_changed_and_no_longer_compiles": 817,
+  "D_changed_failure_kinds": {
+    "syntax error": 817
+  },
+  "D_unchanged_and_compiles": 114,
+  "D_fenced_gold_kept_intact": 931,
+  "D_upper_bound_recall_exec_if_all_unfenced_gold_pct": 12.24,
+  "D_examples": [
+    {
+      "id": "6360cf590c61b892d228aec3",
+      "gold": "SELECT DISTINCT cost.cost FROM cost WHERE cost.event_type = 'procedures_icd' AND cost.event_id IN ( SELECT procedures_icd.row_id FROM procedures_icd WHERE procedures_icd.icd_code = ( SELECT d_icd_procedures.icd_code FROM d_icd_procedures WHERE d_icd_procedures.long_title = 'other incision of brain' ) )",
+      "after_cleaner": "SELECT d_icd_procedures.icd_code FROM d_icd_procedures WHERE d_icd_procedures.long_title = 'other incision of brain' ) )"
+    },
+    {
+      "id": "fbcce2387805995ccfb14da7",
+      "gold": "SELECT DISTINCT cost.cost FROM cost WHERE cost.event_type = 'procedures_icd' AND cost.event_id IN ( SELECT procedures_icd.row_id FROM procedures_icd WHERE procedures_icd.icd_code = ( SELECT d_icd_procedures.icd_code FROM d_icd_procedures WHERE d_icd_procedures.long_title = 'left heart cardiac catheterization' ) )",
+      "after_cleaner": "SELECT d_icd_procedures.icd_code FROM d_icd_procedures WHERE d_icd_procedures.long_title = 'left heart cardiac catheterization' ) )"
+    }
+  ],
+  "E_fewshot_examples": [
+    {
+      "query": "SELECT count(*) FROM patients WHERE gender = 'F'",
+      "compiles": true,
+      "error": ""
+    },
+    {
+      "query": "SELECT count(*) FROM admissions",
+      "compiles": true,
+      "error": ""
+    },
+    {
+      "query": "SELECT DISTINCT marital_status FROM patients",
+      "compiles": false,
+      "error": "no such column: marital_status"
+    },
+    {
+      "query": "SELECT count(*) FROM labevents WHERE itemid = 50889",
+      "compiles": true,
+      "error": ""
+    },
+    {
+      "query": "SELECT count(*) FROM admissions WHERE hospital_expire_flag = 1",
+      "compiles": false,
+      "error": "no such column: hospital_expire_flag"
+    }
+  ],
+  "E_fewshot_examples_compile_ok": 3
+}
