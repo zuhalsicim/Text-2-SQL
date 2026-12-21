@@ -1,3 +1,6 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
+
 """Numbers transcribed from the thesis and everything derived from them.
 
 Source: Z. Sicim, "Text-to-SQL Translation for Medical Database Queries",

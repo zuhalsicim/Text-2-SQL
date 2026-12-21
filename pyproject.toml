@@ -1,9 +1,11 @@
 [project]
 name = "ehr-text2sql"
 version = "0.2.0"
-description = "Evaluation, retrieval, QLoRA fine-tuning, and error analysis for EHRSQL 2024 on MIMIC-IV demo."
+description = "Evaluation, retrieval, QLoRA fine-tuning, leakage auditing, and error analysis for EHRSQL 2024 on MIMIC-IV demo."
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Zuhal Karadavut" }]
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26",
@@ -11,6 +13,11 @@ dependencies = [
     "sqlglot>=25.0",
     "sqlparse>=0.5",
 ]
+
+[project.urls]
+Homepage = "https://zuhalsicimkaradavut.com"
+Repository = "https://github.com/zuhalsicim/Text-2-SQL"
+Issues = "https://github.com/zuhalsicim/Text-2-SQL/issues"
 
 [project.optional-dependencies]
 embeddings = [
@@ -66,7 +73,7 @@ max-complexity = 15
 [tool.mypy]
 python_version = "3.11"
 strict = true
-files = ["scripts", "tests"]
+files = ["scripts", "tests", "examples"]
 
 [[tool.mypy.overrides]]
 module = [
@@ -97,7 +104,7 @@ module = [
 ignore_missing_imports = true
 
 [tool.vulture]
-paths = ["scripts", "tests"]
+paths = ["scripts", "tests", "examples"]
 min_confidence = 60
 
 [tool.importlinter]

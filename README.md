@@ -1,10 +1,50 @@
 # Text-to-SQL for medical database queries
 
-Can open language models that fit on one GPU turn a clinician's question into correct SQL on hospital data, and which techniques really help? This is the code of my bachelor thesis at Philipps-Universität Marburg (submitted 14 November 2025).
+[![ci](https://github.com/zuhalsicim/Text-2-SQL/actions/workflows/ci.yml/badge.svg)](https://github.com/zuhalsicim/Text-2-SQL/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-As reported in the thesis, the best one, Arctic-Text2SQL-R1 7B in f16, reached 33.14 % Execution F1 on the 1,163 questions of the EHRSQL 2024 shared task (MIMIC-IV demo). Its 4-bit version lost 1.33 points, and differences of one or two points sit inside the spread of three runs of Arctic 7B Q4_K_S with no retrieval (28.75 %, 30.09 % and 31.42 %). Fine-tuning moved the best score by less than one point. OmniSQL 14B stayed below its 7B version: the 14B model in 8-bit (Q8_0) reached 26.93 % and its 7B version 31.61 %, so the precisions differ. The full table is under [Results at a glance](#results-at-a-glance).
+`Text-2-SQL` is an empirical clinical SQL evaluation, schema-retrieval, train-to-test leakage-audit, and disjoint execution error-analysis toolkit over the 1,163-question EHRSQL 2024 benchmark on MIMIC-IV demo (B.Sc. thesis at Philipps-Universitaet Marburg, submitted 14 November 2025). Across 12 open `7B` to `15B` model configurations, 7 retrieval strategies, and 7 prompt variants on a single 23 GB GPU, Arctic-Text2SQL-R1 7B (`f16`) reached `33.14 %` Execution F1, its 4-bit `Q4_K_S` copy lost `1.33` points (inside the three-run spread of `28.75 %, 30.09 % and 31.42 %`), OmniSQL 14B in `Q8_0` (`26.93 %`) stayed below OmniSQL 7B in `f16` (`31.61 %`, where the precisions differ), similarity-retrieved few-shot examples collapsed syntax validity above `91 %` error rate, and template-leakage auditing flagged `68.53 %` (`797 / 1,163`) of official test items.
 
-To reproduce: `bash run_all_models_all_benchmarks_all_prompts.sh` on one NVIDIA A10 (23 GB), after building the database and the evaluator as described under [Running it](#running-it).
+**Author:** [Zuhal Karadavut](https://zuhalsicimkaradavut.com) · **Follow-up SQL 3VL proofs:** [sql-rewrite-scorecard](https://github.com/zuhalsicim/sql-rewrite-scorecard) · **Paired quantization power:** [how-many-questions](https://github.com/zuhalsicim/how-many-questions)
+
+```bash
+# Run offline SQL extraction, leakage audit, and disjoint execution error examples (CPU only, no MIMIC-IV download):
+uv sync --frozen
+uv run python examples/01_quickstart.py
+uv run python examples/02_leakage_audit.py
+
+# Full GPU benchmark sweep (requires MIMIC-IV demo SQLite + EHRSQL 2024 evaluator on one 23 GB GPU):
+bash run_all_models_all_benchmarks_all_prompts.sh
+```
+
+## Where teams use this
+
+- **Auditing train-to-test template and AST leakage before trusting fine-tuning gains:** Run `scripts/check_data_leakage.py` to separate `0.00 %` exact-question overlap from `57.35 %` normalized SQL template overlap and `10.06 %` canonical `sqlglot` AST overlap on template-generated clinical benchmarks.
+- **Disjoint execution-based SQL failure diagnosis:** Classify predicted queries on read-only SQLite databases into mutually exclusive leaf buckets (`correct`, `semantic_error`, `syntax_hallucinated_column`, `syntax_hallucinated_table`, `syntax_malformed`, `syntax_other`, `no_output`, `execution_error`) with row-multiset comparison and transaction recovery.
+- **Benchmarking schema pruning and few-shot retrieval without prompt corruption:** Compare full DDL, dynamic DB DDL, keyword table pruning, and cached foreign-key-expanded vector pruning across 7 prompt templates with Chain-of-Thought-safe stop sequences.
+- **Extracting clean multi-CTE and set-operation SQL from noisy LLM completions:** Strip Chain-of-Thought reasoning and markdown fences via `extract_sql_cleverly`, verified lossless across all `931` answerable EHRSQL gold queries.
+
+## How it compares to existing tools
+
+| Approach | SQL evaluation ground truth | Quantization & multi-run variance audit | Train-to-test template / AST leakage check | Error taxonomy | Typical blind spot |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Execution-free string or AST match benchmarks** | Surface token / AST match only | Rarely | None | Pass / Fail | Rejects equivalent SQL joins or accepts non-executing queries that hallucinate clinical columns. |
+| **Uncompressed single-run clinical leaderboards** | Official evaluator (`Execution F1`) | Single `f16`/`bf16` run | Assumes `0 %` exact text overlap means clean split | Aggregate F1 + answerability | Treats `1-2` point fine-tuning or prompt gains as real when they sit inside the `2.67`-point three-run spread (`28.75 %` to `31.42 %`) or reflect `57.35 %` SQL template overlap. |
+| **Naive regex SQL fence splitters & error counters** | Ad-hoc `sqlite3.execute` | None | None | Overlapping regex buckets | Truncates `WITH ... SELECT ... UNION` chains on CoT preambles and double-counts syntax errors in summary denominators. |
+| **`Text-2-SQL`** | **Official EHRSQL Execution F1 + read-only gold validation (`924 / 931`)** | **`f16` vs `Q8_0` vs `Q4_K_S` + 3-run spread check** | **4-criterion audit (`0 %` text, `57.35 %` SQL, `10.06 %` AST, `51.68 %` cosine)** | **10 strictly disjoint leaf categories** | Single GPU (`14B`/`15B` in `Q8_0` only) and single clinical schema (see [Architecture & Honest Limits](#architecture--honest-limits)). |
+
+## Drop into your codebase in 3 lines
+
+```python
+from scripts.classify_questions_difficulty import classify_difficulty
+from scripts.clean_predictions import extract_sql_cleverly
+
+sql = extract_sql_cleverly("Step 1: patients.\n### SQL:\nSELECT COUNT(*) FROM patients;")
+print(classify_difficulty(sql), sql)
+```
+
+**Part of the `v1.2.0` verification stack:** Drop read-only SQLite result-set and RAG table-chunking parity gates directly into CI with [`invaria`](https://github.com/zuhalsicim/invaria) (`v1.2.0`, checks `safety.rag_sql_integrity`, `stats.split_leakage`, and `stats.paired_release_gate`, [0-install browser runner](https://zuhalsicimkaradavut.com/invaria/)), verify Kleene three-valued `NULL` SQL rewrite soundness formally in [`vericore`](https://github.com/zuhalsicim/vericore) (`v1.2.0`, `vericore-sql` backed by Lean 4 theorems, [live WebAssembly kernel](https://zuhalsicimkaradavut.com/vericore/)), and inspect failure traces in [`physdeck`](https://github.com/zuhalsicim/physdeck) (`v1.2.0`, [interactive browser lab](https://zuhalsicimkaradavut.com/physdeck/)).
 
 ## Results at a glance
 
@@ -55,18 +95,20 @@ To reproduce: `bash run_all_models_all_benchmarks_all_prompts.sh` on one NVIDIA 
 
 The test set is the official one, so nothing was removed from it. The scores of the fine-tuned models therefore contain memorisation and are upper bounds.
 
-## How it works
+## Architecture & Honest Limits
 
 ```mermaid
 flowchart LR
-  M[Model weights] --> Q[Convert and quantise with llama.cpp]
-  Q --> S[llama-server]
-  D[Question and schema] --> B[Benchmark script: 7 retrieval strategies, 7 prompt variants]
+  M["Model weights"] --> Q["Convert & quantise (GGUF)"]
+  Q --> S["Local inference server"]
+  D["Clinical question & MIMIC-IV DDL"] --> B["Benchmark runner: 7 retrieval strategies x 7 prompts"]
   B --> S
-  S --> C[Clean the prediction]
-  C --> E[EHRSQL 2024 evaluator runs the SQL on MIMIC-IV demo]
-  E --> R[Execution F1 and error analysis]
+  S --> C["extract_sql_cleverly"]
+  C --> E["Official EHRSQL 2024 evaluator + ErrorAnalyzer"]
+  E --> R["Execution F1 & 10 disjoint error buckets"]
 ```
+
+Full module boundaries (`prompts.py`, `rag_components*.py`, `clean_predictions.py`, `check_data_leakage.py`, `error_analysis.py`, `error_sql.py`, `error_batch.py`) and extension instructions live in [ARCHITECTURE.md](ARCHITECTURE.md); evaluation decisions live in [DECISIONS.md](DECISIONS.md).
 
 The seven retrieval strategies:
 
@@ -80,55 +122,24 @@ The seven retrieval strategies:
 | `run_benchmark_rag_few_shot_similar.py` | tables named in the question first | 3 most similar training questions |
 | `run_benchmark_rag_few_shot_similar_vector.py` | tables picked by embedding similarity | 3 most similar training questions |
 
-Fine-tuning is QLoRA: the base model is loaded in 4-bit (NF4), LoRA rank 8, alpha 16, dropout 0.05 on all linear layers, learning rate 2e-4, 3 epochs, effective batch size 4. The adapter is then merged and converted for llama.cpp.
+Fine-tuning uses QLoRA: base model loaded in 4-bit (`NF4`), LoRA rank `8`, alpha `16`, dropout `0.05` on all linear layers, learning rate `2e-4`, `3` epochs, effective batch size `4`, then merged and evaluated through the same harness.
 
-## What is here
+### Known limits
 
-| Path | What it does |
-|---|---|
-| `scripts/benchmarks/` | The seven benchmark scripts above and their retrieval helpers |
-| `scripts/run_finetune_python.py`, `scripts/merge_lora_fp16.py` | QLoRA fine-tuning and merging the adapter |
-| `scripts/check_data_leakage.py` | The leakage check above |
-| `scripts/validate_ground_truth.py` | Runs every gold query against the database |
-| `scripts/classify_questions_difficulty.py`, `scripts/error_analysis.py` | Difficulty classes and error categories |
-| `scripts/clean_predictions.py` | Strips everything but the SQL from a model's output |
-| `run_all_models_all_benchmarks_all_prompts.sh` | Runs every model with every benchmark script and prompt variant, then the evaluator |
-| `evaluation_data/`, `train_data/` | Questions, gold queries, schema and the fine-tuning pairs |
-| `ehrsql_eval.yml` | Conda environment of the evaluator |
+- **Single 23 GB GPU memory ceiling:** The `14B` and `15B` models ran in 8-bit (`Q8_0`) rather than `f16`, so `7B f16` versus `14B Q8_0` compares both parameter count and precision together.
+- **Single clinical schema and dataset:** All experiments target the MIMIC-IV demo schema under the EHRSQL 2024 task; transfer to multi-hospital schemas or PostgreSQL dialects requires separate measurement.
+- **Template overlap in official EHRSQL splits:** `68.53 %` of test items share normalized SQL templates, canonical ASTs, or `>= 0.85` question cosine similarity with the official training split, making fine-tuned scores upper bounds.
+- **Post-thesis harness refactoring:** The tables report the November 2025 thesis runs unchanged; subsequent refactoring centralized prompt stop-tokens, lazy embedding caches, `<400`-line error-analysis modules, and strictly disjoint syntax leaf counters without re-running the 23 GB GPU sweep.
 
-## Running it
+## Running the full GPU sweep
 
-1. **Database.** The MIMIC-IV demo database is not included. Build `mimic_iv.sqlite` with the preprocessing scripts of the [EHRSQL 2024 repository](https://github.com/glee4810/ehrsql-2024) and put it into `evaluation_data/`.
-2. **Evaluator.** The scores come from `evaluate.py` of the EHRSQL repository. Clone it and create its environment with `conda env create -f ehrsql_eval.yml`.
-3. **Models.** Convert the models to GGUF with llama.cpp and put the files into `models/`. The run script starts `llama-server` for each file by itself (context 4096, port 8081).
-4. **Paths.** `run_all_models_all_benchmarks_all_prompts.sh` defaults all paths relative to the repository root; override `MODELS_DIR`, `LLAMA_CPP_PATH`, `EHRSQL_EVAL_SCRIPT`, `CONDA_BASE_PATH`, or `SERVER_PORT` via environment variables when needed.
-5. **Run.** `bash run_all_models_all_benchmarks_all_prompts.sh` goes through every model, strategy and prompt variant and writes one `evaluation_<prompt>.txt` per combination into `evaluation_results/`.
+1. **Database:** Build `mimic_iv.sqlite` with the preprocessing scripts of the [EHRSQL 2024 repository](https://github.com/glee4810/ehrsql-2024) and place it in `evaluation_data/`.
+2. **Evaluator:** Clone EHRSQL 2024 and create its Conda environment with `conda env create -f ehrsql_eval.yml`.
+3. **Models & paths:** Place model files in `models/` and override `MODELS_DIR`, `LLAMA_CPP_PATH`, `EHRSQL_EVAL_SCRIPT`, `CONDA_BASE_PATH`, or `SERVER_PORT` via environment variables as needed.
+4. **Run:** `bash run_all_models_all_benchmarks_all_prompts.sh` (or run a single strategy such as `python scripts/benchmarks/run_benchmark.py --prompt-variant baseline`).
 
-A single strategy can also be run by hand: start `llama-server` on port 8081 and run one script from `scripts/benchmarks/`, for example `python scripts/benchmarks/run_benchmark.py --prompt-variant baseline`.
+## Thesis & License
 
-Everything ran on one NVIDIA A10 GPU with 23 GB of memory.
+"Text-to-SQL Translation for Medical Database Queries", B.Sc. thesis, Philipps-Universitaet Marburg, 14 November 2025. Supervisors: Prof. Dr. Thorsten Papenbrock and Prof. Dr. Elmar Tischhauser.
 
-## Post-thesis maintenance
-
-The tables above report the exact November 2025 thesis runs unchanged. Subsequent maintenance cleaned up the scripts for standalone use without re-running the GPU sweep:
-
-- Removed machine-specific paths and added CLI flags (`--prompt-variant`, `--prediction-file`, `--server-url`, `--temperature 0.0`) across `scripts/benchmarks/` and `scripts/`, replacing in-place `sed` template edits in `run_all_models_all_benchmarks_all_prompts.sh`.
-- Centralised prompt rendering and stop sequences in `scripts/benchmarks/prompts.py` so `chain_of_thought` no longer halts on bare `###` before reaching `### SQL:`, and aligned the two `*_vector.py` runners with the table description above so they send the embedding-pruned schema rather than appending the full schema underneath.
-- Made `SentenceTransformer` loading lazy and cached schema and training-question embeddings outside the 1,163-question loop.
-- Made leaf error counts in `scripts/error_analysis.py` strictly disjoint (`syntax_hallucinated_column`, `syntax_hallucinated_table`, `syntax_malformed`, `syntax_other`) so syntax errors are not counted twice in the summary denominator.
-
-## Limits
-
-- One GPU, so the larger models ran only in 8-bit.
-- One dataset and one schema. Results may differ on other databases.
-- The overlap between fine-tuning data and test set described above.
-
-## Thesis
-
-"Text-to-SQL Translation for Medical Database Queries", bachelor thesis, Philipps-Universität Marburg, 14 November 2025. Supervisors: Prof. Dr. Thorsten Papenbrock and Prof. Dr. Elmar Tischhauser.
-
-## Licence
-
-The code is MIT, see [LICENSE](LICENSE). The questions and queries in `evaluation_data/` and `train_data/` come from the [EHRSQL 2024 shared task](https://github.com/glee4810/ehrsql-2024) (CC BY 4.0), built on the MIMIC-IV demo database (Open Data Commons ODbL v1.0), and keep those licences.
-
-**Author:** [Zuhal Karadavut (Zuhal Sicim · @zuhalsicim)](https://zuhalsicimkaradavut.com)
+The code is licensed under Apache-2.0, see [LICENSE](LICENSE) and [NOTICE](NOTICE). The questions and queries in `evaluation_data/` and `train_data/` come from the [EHRSQL 2024 shared task](https://github.com/glee4810/ehrsql-2024) (CC BY 4.0), built on the MIMIC-IV demo database (Open Data Commons ODbL v1.0), and retain those licenses. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [CHANGELOG.md](CHANGELOG.md).

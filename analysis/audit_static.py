@@ -1,3 +1,6 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
+
 """Static checks on the thesis repository (github.com/zuhalsicim/Text-2-SQL).
 
 Needs only the Python standard library and a local checkout of the repository.

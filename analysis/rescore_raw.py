@@ -1,3 +1,6 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
+
 """Re-score all 84 thesis raw prediction.json files (12 models x 7 strategies)
 using the exact EHRSQL evaluate.py semantics and mimic_iv.sqlite.
 

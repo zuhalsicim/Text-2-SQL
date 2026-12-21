@@ -1,3 +1,6 @@
+# Copyright 2026 Zuhal Karadavut
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare the thesis cleaner with a first-statement extractor on the gold SQL.
 
 Usage:

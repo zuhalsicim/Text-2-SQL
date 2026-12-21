@@ -1,18 +1,24 @@
 cff-version: 1.2.0
 message: "If you use this software or thesis experiments, please cite it as below."
-title: "LLM Quantization and Text-to-SQL on Clinical Data (MIMIC-IV)"
+title: "Text-2-SQL: Clinical SQL Evaluation, Retrieval, Leakage Auditing, and Error Taxonomy on MIMIC-IV"
 type: software
 authors:
   - family-names: "Karadavut"
-    given-names: "Zuhal Sicim"
+    given-names: "Zuhal"
+    alias: "zuhalsicim"
     orcid: "https://orcid.org/0009-0008-0228-3282"
 repository-code: "https://github.com/zuhalsicim/Text-2-SQL"
 url: "https://zuhalsicimkaradavut.com"
-abstract: "B.Sc. thesis experiments at Philipps-Universitaet Marburg evaluating QLoRA fine-tuning and llama.cpp quantization of open 7B-15B language models on 1,163 executed MIMIC-IV clinical SQL queries."
+license: Apache-2.0
+abstract: >-
+  Empirical evaluation, schema-pruning retrieval, QLoRA fine-tuning, train-to-test SQL template and
+  AST leakage auditing, and disjoint execution-based error analysis for open 7B-15B language models
+  on 1,163 EHRSQL 2024 clinical SQL questions over MIMIC-IV demo.
 keywords:
   - text-to-sql
-  - quantization
-  - qlora
   - mimic-iv
+  - ehrsql
   - clinical-nlp
-date-released: 2025-08-31
+  - data-leakage
+  - sql-verification
+date-released: 2025-11-14

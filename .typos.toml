@@ -1,0 +1,19 @@
+[files]
+extend-exclude = [
+    "evaluation_data/**",
+    "train_data/**",
+    "analysis/*.json",
+    "uv.lock",
+]
+
+[default.extend-words]
+Karadavut = "Karadavut"
+Sicim = "Sicim"
+quantisation = "quantisation"
+normalising = "normalising"
+memorisation = "memorisation"
+centralised = "centralised"
+neighbours = "neighbours"
+hadm = "hadm"
+valuenum = "valuenum"
+strat = "strat"

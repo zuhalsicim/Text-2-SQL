@@ -2,7 +2,6 @@ name: ci
 
 on:
   push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -16,12 +15,19 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Workflow security and spelling
+        run: |
+          uvx zizmor .github/workflows
+          uvx typos
       - run: uv sync --frozen
+      - name: SPDX license headers
+        run: uv run python scripts/check_spdx.py
       - name: Lint
         run: uv run ruff check .
       - name: Format
@@ -33,21 +39,25 @@ jobs:
       - name: Duplicated code
         run: |
           uv pip install pylint==3.3.7
-          # A prompt that ends on its own """ line makes the default checker
-          # treat every following line as a docstring, hiding the copied mains.
           uv run pylint --ignore-docstrings=n --recursive=y --disable=all --enable=duplicate-code --fail-on=R0801 --min-similarity-lines=8 scripts
       - name: Module boundaries
         run: uv run lint-imports
+      - name: Runnable examples
+        run: |
+          for f in examples/*.py; do
+            uv run python "$f"
+          done
       - name: Unit tests
         run: uv run pytest -q
 
   dependency-review:
     if: ${{ github.event_name == 'pull_request' && !github.event.repository.private }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec  # v5.0.1
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
