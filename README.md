@@ -18,7 +18,7 @@ uv run python examples/02_leakage_audit.py
 bash run_all_models_all_benchmarks_all_prompts.sh
 ```
 
-## Where teams use this
+## What it is for
 
 - **Auditing train-to-test template and AST leakage before trusting fine-tuning gains:** Run `scripts/check_data_leakage.py` to separate `0.00 %` exact-question overlap from `57.35 %` normalized SQL template overlap and `10.06 %` canonical `sqlglot` AST overlap on template-generated clinical benchmarks.
 - **Disjoint execution-based SQL failure diagnosis:** Classify predicted queries on read-only SQLite databases into mutually exclusive leaf buckets (`correct`, `semantic_error`, `syntax_hallucinated_column`, `syntax_hallucinated_table`, `syntax_malformed`, `syntax_other`, `no_output`, `execution_error`) with row-multiset comparison and transaction recovery.
